@@ -92,10 +92,16 @@ export function createReviewPanel(confirmContainer: HTMLDialogElement, setup: Re
   /** Drawn again in the same place: he is looking at something, and it should not jump. */
   function redraw(): void {
     const before = preview.querySelector('.review-text')?.scrollTop ?? 0;
+    // Focus in the old text, or lost with a button or field taken away, goes to the new
+    // one, or Page Down stops working after every choice he makes. A control above the
+    // text that he is using, such as Izgled izmena, keeps it.
+    const { activeElement } = document;
+    const keepsKeys = activeElement === null || activeElement === document.body || preview.contains(activeElement);
     preview.replaceChildren(
       createTextDiffView(review.piecesNow(), { previous: words.changePrevious, next: words.changeNext, at: stepperLabel }, { showTidied: true, editing: editingWithTheEnd() }),
     );
     for (const input of viewInputs) input.checked = (input.value === 'result') === review.showsOnlyNew();
+    if (keepsKeys) preview.querySelector<HTMLElement>('.review-text')?.focus({ preventScroll: true });
     queueMicrotask(() => {
       const box = preview.querySelector('.review-text');
       if (box !== null) box.scrollTop = before + scrollTakenByBand(box);

@@ -504,6 +504,10 @@ export function createTextDiffView(
 ): HTMLElement {
   const text = document.createElement('div');
   text.className = 'review-text';
+  // Read only, but he still moves through it with Page Down and the arrows, and those go
+  // to what has focus. Without this a click here focused the dialog's panel around it,
+  // which has nothing to scroll. Not a stop for Tab: it is not something to press.
+  text.tabIndex = -1;
   text.append(...paragraphsOf(pieces, { showTidied }).map(paragraphBlock));
 
   // First, so that the last child is still a paragraph, whose bottom margin is taken off.

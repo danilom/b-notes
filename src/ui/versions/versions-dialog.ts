@@ -399,11 +399,13 @@ export function openVersionsDialog(
     go into the writing underneath, where the panel hides them until the save
     carries them to disk.
 
-    The panel itself rather than a button in it: focus has to leave the editor,
-    but Enter is a reflex at a dialog and nothing here should answer it.
+    The comparison rather than a button: focus has to leave the editor, but
+    Enter is a reflex at a dialog and nothing here should answer it. And there
+    Page Down and the arrows move through the copy straight away. The panel
+    only where there is no comparison to read.
   */
   panel.tabIndex = -1;
-  panel.focus();
+  (preview.querySelector<HTMLElement>('.review-text') ?? panel).focus();
 
   return close;
 }

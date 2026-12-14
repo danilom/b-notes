@@ -3237,6 +3237,11 @@ dialog::backdrop {
   outline: none;
 }
 
+/* The same for the text of a comparison: focused only so the keys scroll it. */
+.review-text:focus {
+  outline: none;
+}
+
 /*
   Pinned to the top and bottom of the panel, not scrolled with it.
 

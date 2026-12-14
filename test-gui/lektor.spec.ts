@@ -695,6 +695,27 @@ test.describe('the corrections window', () => {
     expect(Math.abs((await wordsTop(mine)) - before)).toBeLessThan(1);
   });
 
+  test('moves through the text with Page Down once it is clicked, and still after a change is chosen', async ({ page }) => {
+    await setUp(page);
+    await writeNewText(page, Array.from({ length: 12 }, () => `${LONG_ENOUGH} ${LONG_ENOUGH}`).join('\n\n'));
+    await openPanel(page);
+    await openWindowOn(page, 'Stilska dorada');
+    await sendCorrections(page);
+    const dialog = windowDialog(page);
+    const text = dialog.locator('.review-text');
+    const scrolled = (): Promise<number> => text.evaluate((box) => box.scrollTop);
+    await dialog.locator('.review-text .diff-change').nth(1).click();
+    await expect(dialog.locator('.diff-bar')).toBeVisible();
+    const before = await scrolled();
+    await page.keyboard.press('PageDown');
+    await expect.poll(scrolled).toBeGreaterThan(before);
+    await dialog.locator('.diff-bar').getByRole('button', { name: /^Vrati staro/ }).click();
+    await expect(dialog.locator('.review-text .diff-change').nth(1).locator('.diff-resolved')).toHaveCount(1);
+    const chosen = await scrolled();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(scrolled).toBeGreaterThan(chosen);
+  });
+
   test('copies only the text as it will be, from either view, whatever the selection starts on', async ({ page }) => {
     await setUp(page);
     await writeNewText(page, `${LONG_ENOUGH} ${LONG_ENOUGH}\n\n${LONG_ENOUGH} ${LONG_ENOUGH}\n\n${LONG_ENOUGH}`);

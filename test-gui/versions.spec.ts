@@ -69,6 +69,23 @@ test('steers him through a long copy, one difference at a time', async ({ page }
   expect(await scrolledTo(page)).not.toBe(first);
 });
 
+test('moves through a copy with Page Down as soon as it opens, and with the arrows once clicked', async ({ page }) => {
+  await page.locator('#search').fill(LONG);
+  await page.locator('#list .note[data-id]').filter({ hasText: LONG }).first().click();
+  await page.locator('#see-versions').click();
+  await expect(page.locator('#versions .review-text').first()).toBeVisible();
+
+  const opened = await scrolledTo(page);
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => scrolledTo(page)).toBeGreaterThan(opened);
+
+  await page.locator('#versions .index-row:not(.index-row-active)').first().click();
+  await page.locator('#versions .review-text').first().click({ position: { x: 5, y: 5 } });
+  const clicked = await scrolledTo(page);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => scrolledTo(page)).toBeGreaterThan(clicked);
+});
+
 test('stops at the last difference rather than going round again', async ({ page }) => {
   // He has no way of knowing he has been round once, so the end of the run is
   // a place he can feel: the way on stops being a way on.
